@@ -49,3 +49,4 @@ dialog h2{margin:0 0 12px;font-size:23px}#sheet li{list-style:none}#sheet ol{pad
 @media(prefers-reduced-motion:reduce){#card{animation:none}}
 #msg button{background:#fff;color:#7d0b15;border-radius:11px;min-height:44px;padding:0 18px;font-weight:700;margin-top:8px}
 #snow{z-index:4}#intro,#title,#hud,#tools,#turn,#msg{z-index:2}
+#tsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tmain{text-wrap:balance}

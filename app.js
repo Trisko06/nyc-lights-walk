@@ -103,7 +103,7 @@ function guide(){const s=stop(),near=st.near(raw).d;
   let o=R&&onLine(raw,R.line);if(o&&o.d<=38)off=0;if(!R||R.to!=order[k]||(o.d>Math.max(38,Math.min(acc,60))&&++off>1)){R=st.path(raw,s.p);R.to=order[k];off=0;o=onLine(raw,R.line)}
   if(compass==null&&way==null)head=brg(o.q,R.line[Math.min(R.line.length-1,o.i+1)]);const left=R.len-o.at,t=nextTurn(R,o.at),straight=dist(raw,s.p);map.getSource('now').setData(line([o.q,...R.line.slice(o.i+1)]));
   $('turn').hidden=arrived;$('tico').style.transform='';
-  if(t&&t.in<left-15){$('tmain').textContent=`${t.in<25?'Now turn':'In '+fmt(t.in)+', turn'} ${t.dir}${t.on?' on '+t.on:''}`;$('tico').innerHTML=t.dir=='left'?'<path d="M19 21v-8a4 4 0 0 0-4-4H4M9 4L4 9l5 5"/>':'<path d="M5 21v-8a4 4 0 0 1 4-4h11M15 4l5 5-5 5"/>'}
+  if(t&&t.in<left-15){$('tmain').textContent=`${t.in<25?'Now turn':'In '+fmt(t.in)+', turn'} ${t.dir}${t.on?' on '+t.on.replace(/Avenue/,'Ave').replace(/Street/,'St'):''}`;$('tico').innerHTML=t.dir=='left'?'<path d="M19 21v-8a4 4 0 0 0-4-4H4M9 4L4 9l5 5"/>':'<path d="M5 21v-8a4 4 0 0 1 4-4h11M15 4l5 5-5 5"/>'}
   else if(compass==null&&left<30){$('tmain').textContent=`Almost there, ${fmt(left)}`}
   else{$('tmain').textContent=`Straight ahead, ${fmt(left)}`;$('tico').innerHTML='<path d="M12 21V4M5 11l7-7 7 7"/>'}
   const want=brg(o.q,R.line[Math.min(R.line.length-1,o.i+1)]);
@@ -111,7 +111,7 @@ function guide(){const s=stop(),near=st.near(raw).d;
   if(back.to!=order[k])back={to:order[k],low:left,hi:0,on:false};
   if(back.on){back.hi=Math.max(back.hi,left);if(left<back.hi-12)back={to:order[k],low:left,hi:0,on:false}}else{back.low=Math.min(back.low,left);if(left>back.low+Math.max(30,Math.min(acc*1.5,50))){back.on=true;back.hi=left}}
   if(back.on&&left>30&&way!=null&&raw_t-wayT<15000&&Math.abs(angle(way,want))>100){$('tmain').textContent='Turn around';$('tico').innerHTML='<path d="M7 21V9a5 5 0 0 1 10 0v7M13 12l4 4 4-4"/>'}
-  const eta=new Date(Date.now()+left/PACE*6e4).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  const eta=new Date(Date.now()+left/PACE*6e4).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ ?[AP]M/,'');
   $('tsub').textContent=`${s.n} · ${fmt(left)} · ${mins(left)} min, ${eta}`;hud(left);
   if(!arrived){const key=order[k]+':'+(t?t.dir+t.on:'end');
     if(!said['s'+order[k]]){said['s'+order[k]]=1;speak(`Next stop, ${s.n}. ${mins(left)} minute${mins(left)>1?'s':''} on foot.`)}
@@ -122,8 +122,8 @@ function hud(left){const at=k?legs[k-1].start+legs[k-1].len:0,w=Math.max(k?legs[
   const T=legs.slice(0,Math.max(0,arrived?k:k-1)).map(l=>line(l.line));map.getSource('trail').setData(FC(T))}
 function say(h){if($('msg').dataset.h!==h){$('msg').dataset.h=h;$('msg').innerHTML=h}$('msg').hidden=!h}
 function arrive(){arrived=true;done.add(order[k]);save();paint();try{navigator.vibrate?.([90,60,90])}catch{}const txt=`You have arrived. ${stop().n}. ${stop().s}.`;setTimeout(()=>speak(txt),1300);$('turn').hidden=true;$('here').hidden=true;hud(0);card(order[k],true);bells();burst(k>=14?170:80)}
-function next(){if(k>=14){closeCard();return finish()}arrived=false;closeCard();k++;R=null;$('here').hidden=false;save();paint();if(raw)guide();else hud(null);setFollow(true)}
-function goTo(i){k=order.indexOf(i);arrived=false;R=null;$('here').hidden=false;closeCard();$('sheet').close();save();paint();if(mode!='walk')walk();else{if(raw)guide();else hud(null);setFollow(true)}}
+function next(){if(k>=14){closeCard();return finish()}way=null;anchor=raw;back={};arrived=false;closeCard();k++;R=null;$('here').hidden=false;save();paint();if(raw)guide();else hud(null);setFollow(true)}
+function goTo(i){way=null;anchor=raw;back={};k=order.indexOf(i);arrived=false;R=null;$('here').hidden=false;closeCard();$('sheet').close();save();paint();if(mode!='walk')walk();else{if(raw)guide();else hud(null);setFollow(true)}}
 
 /* ---------- card ---------- */
 async function card(i,here){const s=STOPS[i],ours=await photo(i),walkBtn=here?`<button class="gold" data-a="next">${k>=14?'See our walk':'Next stop'}</button>`:mode=='fly'?'':`<button class="gold" data-a="goto">Take us here</button>`;
@@ -186,7 +186,7 @@ if(!calm){const c=$('snow'),x=c.getContext('2d');let F=[],q=0,w=0,h=0;const z=()
 // Optional dedication kept in the link only (#Name): it is never sent to the server
 const forWho=(()=>{try{const h=decodeURIComponent(location.hash.slice(1)).trim().slice(0,24);if(h)store.set('who',h);return h||store.get('who','')}catch{return''}})();
 addEventListener('hashchange',()=>location.reload());
-if(forWho){const e=document.querySelector('#title p');e.lastChild.textContent=` New York, for ${forWho}`}
+if(forWho){document.querySelector('link[rel=manifest]')?.remove();if(!location.hash)history.replaceState(null,'','#'+encodeURIComponent(forWho));const e=document.querySelector('#title p');e.lastChild.textContent=` New York, for ${forWho}`}
 
 const again=(u,n=5)=>fetch(u).then(r=>{if(!r.ok)throw r;return r.json()}).catch(e=>n?new Promise(r=>setTimeout(r,1200)).then(()=>again(u,n-1)):Promise.reject(e));
 again('data/streets.json').then(j=>{st=new Streets(j);plan();setup()}).catch(()=>{$('sum').textContent='The map could not load. Check your connection and reload.'});

@@ -164,7 +164,7 @@ function locate(){if(!navigator.geolocation)return say('This browser cannot shar
   watch=navigator.geolocation.watchPosition(p=>{const c=p.coords;here([c.longitude,c.latitude],c.accuracy,c.speed>.7&&c.heading!=null&&!isNaN(c.heading)?c.heading:null,Date.now())},e=>{if(raw&&e.code!=1)return;
     if(e.code==1){say('We need your location to guide you. Allow it for this website (iPhone: Settings, Privacy, Location Services, Safari Websites), then try again.<br><button data-retry>Try again</button>');overview()}else say('No GPS signal yet. Step into the open for a moment.')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
 $('msg').onclick=e=>{if(e.target.closest('[data-retry]'))location.reload()};
-$('go').onclick=()=>{if(going||!st)return;going=1;if(done.size>=15){done.clear();k=0;save()}said={};if(k<14&&done.has(order[k])){k++;save()}chime();sensors();speak("Let's go");offline();$('go').textContent='Loading the city…';const w=setInterval(()=>{if(map?.getSource('now')){clearInterval(w);walk()}},60)};
+let going=0;$('go').onclick=()=>{if(going||!st)return;going=1;if(done.size>=15){done.clear();k=0;save()}said={};if(k<14&&done.has(order[k])){k++;save()}chime();sensors();speak("Let's go");offline();$('go').textContent='Loading the city…';const w=setInterval(()=>{if(map?.getSource('now')){clearInterval(w);walk()}},60)};
 $('fwd').onclick=$('rev').onclick=e=>{const v=e.currentTarget.id=='rev';if(v!=rev){rev=v;k=0;const o=rev?[...STOPS.keys()].reverse():[...STOPS.keys()];while(k<14&&done.has(o[k]))k++;save();plan()}};
 $('here').onclick=()=>arrived?next():arrive();$('center').onclick=()=>setFollow(true);$('over').onclick=overview;$('list').onclick=sheet;$('voice').onclick=()=>{voice=!voice;store.set('voice',voice);voiceBtn();if(voice)speak('Voice on');else window.speechSynthesis?.cancel()};voiceBtn();
 
@@ -185,6 +185,7 @@ if(!calm){const c=$('snow'),x=c.getContext('2d');let F=[],q=0,w=0,h=0;const z=()
     if(sparks.length){for(const p of sparks){p.x+=p.u*2*m;p.y+=p.v*2*m;p.v+=.42*m;p.u*=.985;p.l-=.022*m;x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}x.globalAlpha=1;sparks=sparks.filter(p=>p.l>0)}};requestAnimationFrame(s)}
 // Optional dedication kept in the link only (#Name): it is never sent to the server
 const forWho=(()=>{try{const h=decodeURIComponent(location.hash.slice(1)).trim().slice(0,24);if(h)store.set('who',h);return h||store.get('who','')}catch{return''}})();
+addEventListener('hashchange',()=>location.reload());
 if(forWho){const e=document.querySelector('#title p');e.lastChild.textContent=` New York, for ${forWho}`}
 
 const again=(u,n=5)=>fetch(u).then(r=>{if(!r.ok)throw r;return r.json()}).catch(e=>n?new Promise(r=>setTimeout(r,1200)).then(()=>again(u,n-1)):Promise.reject(e));

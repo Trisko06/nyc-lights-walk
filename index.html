@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Christmas Lights Walk</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1024">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lights Walk">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icon.png"><link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="style.css">
+</head><body>
+<div id="map"></div><canvas id="snow" aria-hidden="true"></canvas><div class="shade" aria-hidden="true"></div>
+
+<header id="title"><p><b>Christmas 2026</b> New York</p><h1>The NYC Christmas <span>Lights Walk</span></h1></header>
+
+<section id="intro">
+  <p class="big" id="sum"></p>
+  <div class="seg" role="group" aria-label="Direction"><button id="fwd" aria-pressed="true">From Macy's</button><button id="rev" aria-pressed="false">From Columbus Circle</button></div>
+  <button class="gold" id="go">Start walking</button>
+  <button class="ghost" id="fly">Watch the flyover</button>
+</section>
+
+<div id="turn" hidden><svg viewBox="0 0 24 24" id="tico"><path d="M12 21V4M5 11l7-7 7 7"/></svg><div><b id="tmain"></b><small id="tsub"></small></div></div>
+<div id="msg" role="status" hidden></div>
+
+<nav id="tools" hidden>
+  <button id="center" aria-label="Follow my position"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg></button>
+  <button id="over" aria-label="See the whole route"><svg viewBox="0 0 24 24"><path d="M5 19l5-9 4 5 5-10"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg></button>
+  <button id="voice" aria-label="Voice guidance"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.500a8 8 0 0 1 0 11"/></svg></button>
+  <button id="list" aria-label="All stops"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1"/></svg></button>
+</nav>
+
+<article id="card" hidden></article>
+
+<footer id="hud" hidden><div class="row"><div><b id="km"></b><span id="cnt"></span></div><button id="here">We're here</button></div><div class="bar"><i id="fill"></i></div></footer>
+
+<dialog id="sheet"></dialog><dialog id="end"></dialog>
+<input type="file" id="pick" accept="image/*" hidden>
+<script>addEventListener("error",e=>{const t=e.target;if(t&&t.tagName=="SCRIPT"){const n=+(sessionStorage.n||0);if(n<6){sessionStorage.n=n+1;setTimeout(()=>location.reload(),800+n*700)}}},true);addEventListener("load",()=>{if(window.Streets||typeof Streets!="undefined")sessionStorage.n=0})</script><script src="vendor/maplibre-gl.js"></script><script src="stops.js"></script><script src="route.js"></script><script src="app.js"></script>
+</body></html>
